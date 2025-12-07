@@ -4,7 +4,7 @@ import { usercontrollers } from "./user.controller";
 
 const router = Router();
 
-router.post('/',usercontrollers.createuser)
+// router.post('/',usercontrollers.createuser)
 
 router.get('/', usercontrollers.getAlluser)
 router.get('/:userId', usercontrollers.getSingeluser)

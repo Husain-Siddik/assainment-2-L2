@@ -4,15 +4,18 @@ import { userServices } from "./user.services";
 
 const createuser = async (req: Request, res: Response) => {
 
-  const { name, email ,password,phone,role} = req.body
+  const { name,email,password,phone,role } = req.body
 
   try {
-    const result = await userServices.createuser(name, email ,password,phone,role);
+    const result = await userServices.createuser(name,email,password,phone,role);
+    const createduser=result.rows[0]
 
+    delete createduser.password
+    
     res.status(201).json({
       "success": true,
-      "message": "user inserted succesful",
-      "data": result.rows[0]
+      "message": "User registered successfully",
+      "data": createduser
     })
 
 
