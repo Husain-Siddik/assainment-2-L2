@@ -92,3 +92,11 @@ npm run dev
 # Build and start
 npm run build
 npm start
+```
+----
+## Environment Variables
+```bash
+DATABASE_URL=your_postgresql_connection_string
+JWT_SECRET=your_jwt_secret
+
+```
