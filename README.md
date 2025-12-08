@@ -79,7 +79,7 @@ A simple **Vehicle Booking System** built with **Node.js, Express, PostgreSQL, a
 
 ---
 
-## Installation
+## ⚡ Installation
 
 ```bash
 git clone https://github.com/Husain-Siddik/assainment-2-L2.git
