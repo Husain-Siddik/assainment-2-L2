@@ -34,7 +34,7 @@ const getAllVehicles = async (req: Request, res: Response) => {
             res.status(200).json({
                 "success": true,
                 "message": "Vehicles retrieved successfully",
-                "data": result.rows[0]
+                "data": result.rows
             })
         }else{
             res.status(200).json({

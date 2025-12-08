@@ -1,4 +1,5 @@
 
+
 import { pool } from "../../config/db";
 import bcrypt from "bcryptjs";
 
@@ -24,7 +25,7 @@ const getAllUser = async () => {
 
 }
 
-const getSingelUser = async (id : String) =>{
+const getSingelUser = async (id : String|number) =>{
 
     const result =  await pool.query(`SELECT * FROM users WHERE id = $1`, [id])
 
@@ -42,6 +43,13 @@ const updateUser =async (name:string,email:string,phone:string,role:string,id:st
 
 }
 
+const getUserByEmail =async (email:string)=>{
+
+    const result = await pool.query(`SELECT * FROM users WHERE email= $1`,[email])
+    
+    return result
+
+}
 
 const deleteUser = async (id :String)=>{
 
@@ -57,5 +65,6 @@ export const userServices = {
     createuser,
     getSingelUser,
     updateUser,
-    deleteUser
+    deleteUser,
+    getUserByEmail
 }

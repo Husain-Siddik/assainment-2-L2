@@ -6,11 +6,11 @@ import auth from "../../middleware/auth";
 
 const router = Router();
 
-router.post('/' ,vehiclesControllers.createVehicle)
-router.get('/', auth("admin","customer"),vehiclesControllers.getAllVehicles)
+router.post('/' ,auth("admin"),vehiclesControllers.createVehicle)
+router.get('/',vehiclesControllers.getAllVehicles)
 router.get('/:vehicleId',vehiclesControllers.getSingleVehicle)
-router.put('/:vehicleId',vehiclesControllers.updateVahicle)
-router.delete('/:vehicleId',vehiclesControllers.deleteVehicle)
+router.put('/:vehicleId', auth("admin"), vehiclesControllers.updateVahicle)
+router.delete('/:vehicleId',auth("admin"),vehiclesControllers.deleteVehicle)
 
 
 

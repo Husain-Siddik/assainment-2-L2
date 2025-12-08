@@ -1,13 +1,14 @@
 import { Router } from "express";
 import { bookingController } from "./bookings.controller";
+import auth from "../../middleware/auth";
 
 
 
 const router = Router();
 
-router.post('/',bookingController.createBooking)
-router.get('/',bookingController.getallBookings)
-router.put ('/:bookingId',bookingController.updateBooking)
+router.post('/',auth("admin","customer"),bookingController.createBooking)
+router.get('/',auth("admin","customer"),bookingController.getallBookings)
+router.put ('/:bookingId',auth("admin","customer"),bookingController.updateBooking)
 
 
 export  const bookingRouter = router

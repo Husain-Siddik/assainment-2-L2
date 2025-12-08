@@ -2,116 +2,121 @@ import { vehiclesServices } from './../vehicles/vehicles.services';
 import { userServices } from './../user/user.services';
 import { Request, Response } from "express";
 import { bookingServices } from "./bookings.services";
+import { JwtPayload } from 'jsonwebtoken';
 
 
 
-// date formetter 
-// const formatDate = (date: Date | string) => {
-//   if (!date) return null;
-//   return date.toISOString().slice(0, 10); // YYYY-MM-DD
-// };
 
 const createBooking = async (req: Request, res: Response) => {
+  const { customer_id, vehicle_id, rent_start_date, rent_end_date } = req.body;
 
-    const { customer_id, vehicle_id, rent_start_date, rent_end_date
-    } = req.body
+  const diffMs: number = new Date(rent_end_date).getTime() - new Date(rent_start_date).getTime();
+  const totalDays: number = diffMs / (1000 * 60 * 60 * 24);
 
-    // const endDate =formatDate(rent_end_date) 
-    // const startDate =formatDate(rent_start_date) 
+  try {
+    //  Check 
+    const vehicleBookings = await bookingServices.getVehicleBookings(vehicle_id);
 
+    const isBooked = vehicleBookings.rows.some( b => {
+      return !(new Date(b.rent_end_date) < new Date(rent_start_date) ||
+               new Date(b.rent_start_date) > new Date(rent_end_date));
+    });
 
+    if (isBooked) {
 
-
-    const diffMs: number = new Date(rent_end_date).getTime() - new Date(rent_start_date).getTime();
-
-    const totalDays: number = diffMs / (1000 * 60 * 60 * 24);
-
-    try {
-
-        const vehicaleresult = await vehiclesServices.getSingleVehicle(vehicle_id)
-
-        const { vehicle_name, daily_rent_price } = vehicaleresult.rows[0]
-
-        const total_price = daily_rent_price * totalDays
-
-        //------
-
-        const result = await bookingServices.createBooking(customer_id, vehicle_id, rent_start_date, rent_end_date, total_price);
-
-        const data = result.rows[0]
-
-        const responsedata = {
-            ...data,
-            vehicle: {
-                vehicle_name: vehicle_name,
-                daily_rent_price: daily_rent_price
-            }
-        }
-
-        res.status(201).json({
-            "success": true,
-            "message": "Booking created successfully",
-            "data": responsedata
-        })
-
-
-    } catch (error: any) {
-        res.status(500).json({
-            "success": false,
-            "message": error.message,
-        })
-
+      return res.status(400).json({
+        success: false,
+        message: "Vehicle already booked for selected dates"
+      });
     }
 
-}
+    
+    
+    const vehicaleresult = await vehiclesServices.getSingleVehicle(vehicle_id);
 
-const getallBookings = async (req: Request, res: Response) => {
-    try {
-        const bookingResult = await bookingServices.getAllBookings();
-        const bookings = bookingResult.rows;
+    const { vehicle_name, daily_rent_price } = vehicaleresult.rows[0];
 
-        const data = await Promise.all(
-            bookings.map(async (b) => {
-                // Customer 
-                const customer = await userServices.getSingelUser(b.customer_id.toString());
-                const customerData = customer.rows[0];
+    const total_price = daily_rent_price * totalDays;
 
-                // Vehicle info fetch
-                const vehicle = await vehiclesServices.getSingleVehicle(b.vehicle_id.toString());
-                const vehicleData = vehicle.rows[0];
+    const result = await bookingServices.createBooking(
+        customer_id, vehicle_id, rent_start_date, rent_end_date, total_price
+    );
+    const data = result.rows[0];
 
-                // Dates fromate 
-                const formatDate = (date: string | Date) => new Date(date).toISOString().slice(0, 10);
+    const responsedata = {
+      ...data,
+      vehicle: {
+        vehicle_name: vehicle_name,
+        daily_rent_price: daily_rent_price
+      }
+    };
 
-                return {
-                    ...b,
-                    rent_start_date: formatDate(b.rent_start_date),
-                    rent_end_date: formatDate(b.rent_end_date),
-                    customer: {
-                        name: customerData.name,
-                        email: customerData.email
-                    },
-                    vehicle: {
-                        vehicle_name: vehicleData.vehicle_name,
-                        registration_number: vehicleData.registration_number
-                    }
-                };
-            })
-        );
+    res.status(201).json({
+      success: true,
+      message: "Booking created successfully",
+      data: responsedata
+    });
 
-        res.status(200).json({
-            success: true,
-            message: "Bookings retrieved successfully",
-            data
-        });
-
-    } catch (error: any) {
-        res.status(500).json({
-            success: false,
-            message: error.message
-        });
-    }
+  } catch (error: any) {
+    res.status(500).json({
+      success: false,
+      message: error.message,
+    });
+  }
 };
+
+
+
+//     try {
+//         const bookingResult = await bookingServices.getAllBookings();
+//         const bookings = bookingResult.rows;
+//         const User = req.user as JwtPayload; 
+
+//         const data = await Promise.all(
+//             bookings.map(async (b) => {
+
+//                 const userResult = await userServices.getUserByEmail(User.email);
+
+//                 // Customer 
+//                 const customer = await userServices.getSingelUser(b.customer_id.toString());
+//                 const customerData = customer.rows[0];
+
+//                 // Vehicle info 
+//                 const vehicle = await vehiclesServices.getSingleVehicle(b.vehicle_id.toString());
+//                 const vehicleData = vehicle.rows[0];
+
+//                 // Dates fromate 
+//                 const formatDate = (date: string | Date) => new Date(date).toISOString().slice(0, 10);
+
+//                 return {
+//                     ...b,
+//                     rent_start_date: formatDate(b.rent_start_date),
+//                     rent_end_date: formatDate(b.rent_end_date),
+//                     customer: {
+//                         name: customerData.name,
+//                         email: customerData.email
+//                     },
+//                     vehicle: {
+//                         vehicle_name: vehicleData.vehicle_name,
+//                         registration_number: vehicleData.registration_number
+//                     }
+//                 };
+//             })
+//         );
+
+//         res.status(200).json({
+//             success: true,
+//             message: "Bookings retrieved successfully",
+//             data
+//         });
+
+//     } catch (error: any) {
+//         res.status(500).json({
+//             success: false,
+//             message: error.message
+//         });
+//     }
+// };
 
 
 const updateBooking = async (req: Request, res: Response) => {
@@ -124,7 +129,7 @@ const updateBooking = async (req: Request, res: Response) => {
         const bookingdata = booking.rows[0]
 
         const vehicale = await vehiclesServices.getSingleVehicle(bookingdata.vehicle_id)
-        const updateVehicalstatus = await vehiclesServices.updateStatus('available',bookingdata.vehicle_id)
+        const updateVehicalstatus = await vehiclesServices.updateStatus('available', bookingdata.vehicle_id)
 
         const vehicleData = vehicale.rows[0].availability_status
 
@@ -134,35 +139,102 @@ const updateBooking = async (req: Request, res: Response) => {
             vehicle: {
                 availability_status: vehicleData
             }
-        
-    }
+
+        }
 
 
         if (status == "cancelled") {
-        res.status(200).json({
-            "success": true,
-            "message": "Booking cancelled successfully",
-            "data": booking.rows[0]
+            res.status(200).json({
+                "success": true,
+                "message": "Booking cancelled successfully",
+                "data": booking.rows[0]
+            })
+
+        } else {
+
+            res.status(200).json({
+                "success": true,
+                "message": "Booking marked as returned. Vehicle is now available",
+                "data": vehicleWithInfo
+            })
+
+        }
+
+
+    } catch (error: any) {
+        res.status(500).json({
+            "success": false,
+            "message": error.message,
         })
+    }
+}
 
-    } else {
 
-        res.status(200).json({
-            "success": true,
-            "message": "Booking marked as returned. Vehicle is now available",
-            "data": vehicleWithInfo
-        })
 
+
+
+
+const getallBookings = async (req: Request, res: Response) => {
+  try {
+    const User = req.user as JwtPayload;
+    const userResult = await userServices.getUserByEmail(User.email);
+    if (userResult.rows.length === 0) {
+      return res.status(401).json({
+         success: false,
+          message: "Invalid user"
+         });
     }
 
+    const loggedInUser = userResult.rows[0];
 
-} catch (error: any) {
-    res.status(500).json({
-        "success": false,
-        "message": error.message,
-    })
-}
-}
+   
+    let result;
+    if (loggedInUser.role === "admin") {
+      result = await bookingServices.getAllBookings();
+    } else {
+      result = await bookingServices.getBookingsByCustomerId(loggedInUser.id);
+    }
+    const bookings = result.rows;
+
+    
+    const nestedBookings = await Promise.all(bookings.map(async (b) => {
+   
+      const customerRes = await userServices.getSingelUser(b.customer_id);
+      
+      const vehicleRes = await vehiclesServices.getSingleVehicle(b.vehicle_id);
+
+
+      return {
+        id: b.id,
+        rent_start_date: b.rent_start_date,
+        rent_end_date: b.rent_end_date,
+        total_price: b.total_price,
+        status: b.status,
+        customer: {
+          name: customerRes.rows[0]?.name || "Unknown",
+          email: customerRes.rows[0]?.email || "Unknown"
+        },
+        vehicle: {
+          vehicle_name: vehicleRes.rows[0]?.vehicle_name || "Unknown",
+          registration_number: vehicleRes.rows[0]?.registration_number || "Unknown"
+        }
+      };
+    }));
+
+    return res.status(200).json({
+      success: true,
+      message: "Bookings retrieved successfully",
+      data: nestedBookings
+    });
+
+  } catch (error: any) {
+    return res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+
+
+
 
 
 export const bookingController = {

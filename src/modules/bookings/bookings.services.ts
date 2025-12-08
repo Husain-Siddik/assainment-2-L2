@@ -33,18 +33,36 @@ const updateBooking = async (status:string ,id:string) =>{
   return result
 }
 
-const getsingelboking =async (id:string) =>{
+const getsingelboking =async (id:string |number) =>{
 
   const result = pool.query(`SELECT * FROM bookings WHERE id=$1`,[id])
   
   return result
 }
 
+const getBookingsByCustomerId = async (customerId: number) => {
+  return pool.query(
+    "SELECT * FROM bookings WHERE customer_id = $1 ",
+    [customerId]
+  );
+};
+
+
+const getVehicleBookings = async (vehicle_id: number) => {
+  return pool.query(`
+    SELECT * FROM bookings
+    WHERE vehicle_id = $1 AND status = 'active'
+  `, [vehicle_id]);
+};
+
+
 export const bookingServices = {
 
   createBooking,
   getAllBookings,
   updateBooking,
-  getsingelboking
+  getsingelboking,
+  getBookingsByCustomerId,
+  getVehicleBookings
 
 }
