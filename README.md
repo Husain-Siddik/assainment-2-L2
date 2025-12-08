@@ -91,7 +91,7 @@ npm run dev
 
 # Build and start
 npm run build
-npm start
+
 ```
 ----
 ## Environment Variables
